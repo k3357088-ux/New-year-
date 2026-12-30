@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101018">
+<title>Bonne Année — Crée ton affiche</title>
+<style>
+:root{--gold:#e8bd62;--bg:#0d0d14;--panel:#171722;--muted:#a7a6b4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#34274b 0,#11111b 45%,#09090e 100%);color:#f7f4ed;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+header{text-align:center;padding:34px 18px 18px}header .eyebrow{color:var(--gold);letter-spacing:4px;font-size:11px;font-weight:800}h1{font-family:Georgia,serif;font-size:clamp(30px,7vw,54px);margin:10px 0;background:linear-gradient(90deg,#fff0bd,#dba84b,#fff0bd);color:transparent;background-clip:text}header p{color:#c3c0cc;margin:0}
+main{width:min(1040px,94%);margin:20px auto 50px;display:grid;grid-template-columns: minmax(260px, .85fr) minmax(300px,1.15fr);gap:22px;align-items:start}
+.panel{background:#171722dd;border:1px solid #ffffff18;border-radius:20px;padding:22px;box-shadow:0 18px 50px #0005}.panel h2{font-size:18px;margin:0 0 18px}
+label{display:block;font-size:12px;color:#c9c5d0;margin:13px 0 7px;font-weight:700}input,textarea,select{width:100%;border:1px solid #ffffff20;background:#0d0d15;color:#fff;border-radius:10px;padding:12px 13px;font:inherit;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--gold)}textarea{resize:vertical;min-height:78px}
+button{border:0;border-radius:11px;padding:13px 16px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s}button:hover{transform:translateY(-1px);filter:brightness(1.08)}.primary{width:100%;background:linear-gradient(100deg,#f4d78d,#c68d35);color:#21170a;margin-top:17px}.secondary{background:#282837;color:#fff;border:1px solid #ffffff20}.actions{display:flex;gap:10px;margin-top:13px}.actions button{flex:1}
+.preview-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.preview-head h2{margin:0}.tag{font-size:10px;color:var(--gold);letter-spacing:1px}
+.canvas-wrap{width:100%;background:#0b0b10;padding:10px;border-radius:15px;border:1px solid #ffffff18}canvas{display:block;width:100%;height:auto;border-radius:8px}
+.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:12px 2px 0}.footer{text-align:center;color:#777586;font-size:11px;padding:0 15px 25px}
+@media(max-width:760px){main{grid-template-columns:1fr}.panel{padding:18px}header{padding-top:26px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">ÉDITION SPÉCIALE • 2027</div>
+  <h1>Une nouvelle année, un nouveau départ.</h1>
+  <p>Crée une affiche de vœux personnalisée et télécharge-la gratuitement.</p>
+</header>
+<main>
+<section class="panel">
+  <h2>✦ Personnalise ton affiche</h2>
+  <label for="first">Prénom</label><input id="first" maxlength="28" placeholder="Ex. : Aïcha" value="Ton prénom">
+  <label for="last">Nom de famille</label><input id="last" maxlength="32" placeholder="Ex. : Traoré">
+  <label for="to">Destinataire (facultatif)</label><input id="to" maxlength="45" placeholder="Ex. : Ma famille et mes amis">
+  <label for="message">Ton message</label><textarea id="message" maxlength="150">Que cette année soit remplie de bonheur, de santé, de réussite et de belles surprises !</textarea>
+  <label for="style">Ambiance de l'affiche</label>
+  <select id="style"><option value="gold">Noir & Or — Élégant</option><option value="blue">Nuit étoilée — Bleu</option><option value="pink">Éclat festif — Rose</option></select>
+  <button class="primary" id="refresh">✨ Générer mon affiche</button>
+  <p class="hint">Ton affiche est créée directement dans ton navigateur. Aucune inscription et aucune donnée envoyée à un serveur.</p>
+</section>
+<section class="panel">
+  <div class="preview-head"><h2>Ton affiche</h2><span class="tag">APERÇU EN DIRECT</span></div>
+  <div class="canvas-wrap"><canvas id="poster" width="900" height="1200" aria-label="Aperçu de l'affiche personnalisée"></canvas></div>
+  <div class="actions"><button class="secondary" id="download">⬇ Télécharger PNG</button><button class="secondary" id="share">↗ Partager</button></div>
+  <p class="hint">Le fichier PNG est en haute résolution (900 × 1200), prêt à être partagé sur WhatsApp, TikTok ou Instagram.</p>
+</section>
+</main>
+<div class="footer">© 2027 • Un message de joie à partager autour de soi.</div>
+<script>
+const $ = id => document.getElementById(id);
+const canvas = $('poster'), ctx = canvas.getContext('2d');
+const themes = {
+ gold:{bg1:'#090910',bg2:'#33213c',accent:'#efc56e',light:'#fff1c9',glow:'#bd813a'},
+ blue:{bg1:'#071326',bg2:'#17456a',accent:'#7dd7ff',light:'#e5f7ff',glow:'#3c9fce'},
+ pink:{bg1:'#270d28',bg2:'#762b58',accent:'#ffb5d5',light:'#ffe7f1',glow:'#e46b9c'}
+};
+function roundedRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function wrap(text,x,y,maxWidth,lineHeight,maxLines=5){
+  const words=text.split(/\s+/);let line='',lines=[];
+  for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}
+  if(line)lines.push(line);lines=lines.slice(0,maxLines);
+  lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight));
+}
+function draw(){
+ const t=themes[$('style').value];let w=canvas.width,h=canvas.height;
+ let g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,t.bg1);g.addColorStop(.55,t.bg2);g.addColorStop(1,t.bg1);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ // soft light
+ let glow=ctx.createRadialGradient(450,360,20,450,360,600);glow.addColorStop(0,t.glow+'55');glow.addColorStop(1,'transparent');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+ // stars and sparkles
+ let seed=23;function rand(){seed=(seed*9301+49297)%233280;return seed/233280}
+ for(let i=0;i<105;i++){let x=rand()*w,y=rand()*h;ctx.globalAlpha=.25+rand()*.65;ctx.fillStyle=t.light;ctx.beginPath();ctx.arc(x,y,rand()*2.4+.5,0,Math.PI*2);ctx.fill()}
+ ctx.globalAlpha=1;
+ // border
+ ctx.strokeStyle=t.accent;ctx.lineWidth=3;roundedRect(38,38,w-76,h-76,24);ctx.stroke();
+ ctx.strokeStyle=t.accent+'77';ctx.lineWidth=1;roundedRect(53,53,w-106,h-106,18);ctx.stroke();
+ ctx.textAlign='center';ctx.fillStyle=t.accent;ctx.font='700 24px Arial';ctx.letterSpacing='7px';ctx.fillText('CÉLÉBRATION • NOUVEAU DÉPART',450,150);ctx.letterSpacing='0px';
+ ctx.fillStyle=t.light;ctx.font='500 46px Georgia';ctx.fillText('QUE LA MAGIE',450,300);
+ ctx.font='bold 112px Georgia';ctx.fillStyle=t.accent;ctx.shadowColor=t.glow;ctx.shadowBlur=24;ctx.fillText('2027',450,440);ctx.shadowBlur=0;
+ ctx.fillStyle=t.light;ctx.font='bold 62px Georgia';ctx.fillText('BONNE ANNÉE !',450,555);
+ ctx.fillStyle=t.accent;ctx.fillRect(310,600,280,3);
+ const first=$('first').value.trim()||'Ton prénom',last=$('last').value.trim(),full=(first+' '+last).trim();
+ ctx.fillStyle=t.light;ctx.font='italic 42px Georgia';ctx.fillText('Avec mes meilleurs vœux à',450,690);
+ ctx.fillStyle=t.accent;ctx.font='bold 48px Arial';ctx.fillText(full.length>27?full.slice(0,27)+'…':full,450,765);
+ const to=$('to').value.trim();if(to){ctx.fillStyle=t.light;ctx.font='26px Arial';ctx.fillText('Pour '+(to.length>42?to.slice(0,42)+'…':to),450,820)}
+ ctx.fillStyle=t.light;ctx.font='29px Arial';wrap($('message').value.trim()||'Que cette année soit merveilleuse !',450,to?900:870,650,46,4);
+ ctx.fillStyle=t.accent;ctx.font='22px Arial';ctx.fillText('PAIX  •  SANTÉ  •  AMOUR  •  RÉUSSITE',450,1080);
+ ctx.fillStyle=t.light+'bb';ctx.font='18px Arial';ctx.fillText('Que 2027 t’apporte le meilleur.',450,1130);
+}
+['first','last','to','message','style'].forEach(id=>$(id).addEventListener('input',draw));
+$('refresh').addEventListener('click',draw);
+$('download').addEventListener('click',()=>{draw();const a=document.createElement('a');const name=($('first').value.trim()||'mon-affiche').replace(/[^a-z0-9_-]/gi,'_');a.download='bonne-annee-2027-'+name+'.png';a.href=canvas.toDataURL('image/png');a.click()});
+$('share').addEventListener('click',async()=>{draw();canvas.toBlob(async blob=>{const file=new File([blob],'mon-affiche-2027.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Bonne année 2027',text:'Voici mon affiche de vœux personnalisée !'})}else{alert('Le partage direct n’est pas disponible sur ce navigateur. Télécharge ton affiche en PNG pour la partager.')}}catch(e){}},'image/png')});
+draw();
+</script>
+</body>
+</html>
